@@ -26,4 +26,9 @@ class TodoController {
     public Todo create(@RequestBody Todo todo) {
         return todoService.save(todo);
     }
+
+    @PutMapping("/{id}")
+    public Todo update(@PathVariable String id, @RequestBody Todo todo) {
+        return todoService.save(todo);
+    }
 }

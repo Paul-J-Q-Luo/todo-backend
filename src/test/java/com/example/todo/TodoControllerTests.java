@@ -11,8 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.not;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -86,5 +85,19 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.id").value(not("client-sent")))
                 .andExpect(jsonPath("$.text").value("Buy bread"))
                 .andExpect(jsonPath("$.done").value(false));
+    }
+
+    @Test
+    void should_response_updated_todo_when_update_todo() throws Exception {
+        Todo todo = new Todo(null, "Buy milk", false);
+        todo = todoRepository.save(todo);
+        MockHttpServletRequestBuilder request = put("/todos/" + todo.getId())
+                .contentType("application/json").content("{\"id\":\"" + todo.getId() + "\",\"text\":\"Buy milk and bread\",\"done\":true}");
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(not(todo.getId())))
+                .andExpect(jsonPath("$.text").value("Buy milk and bread"))
+                .andExpect(jsonPath("$.done").value(true));
     }
 }
