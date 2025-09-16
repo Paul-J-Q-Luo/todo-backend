@@ -20,22 +20,17 @@ public class TodoService {
         return todoRepository.findAll();
     }
 
-    public Todo save(Todo todo) {
-        if ("".equals(todo.getText())) {
+    public Todo create(Todo todo) {
+        if (isTextEmpty(todo)) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text is required");
         }
-        if (todo.getId() != null) {
-            todo.setId(null);
-        }
+        todo.setId(null);
         return todoRepository.save(todo);
     }
 
-    public Todo save(String id, Todo todo) {
+    public Todo update(String id, Todo todo) {
         if (todoIsEmpty(todo)) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text or done is required");
-        }
-        if ("".equals(todo.getText())) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text is required");
         }
         if (!todoRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found");
@@ -44,11 +39,12 @@ public class TodoService {
         return todoRepository.save(todo);
     }
 
+    private static boolean isTextEmpty(Todo todo) {
+        return todo.getText() == null || todo.getText().trim().isEmpty();
+    }
+
     private boolean todoIsEmpty(Todo todo) {
-        if (todo.getText() == null && !todo.isDone()) {
-            return true;
-        }
-        return false;
+        return isTextEmpty(todo) && !todo.isDone();
     }
 
     public void delete(String id) {

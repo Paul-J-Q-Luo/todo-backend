@@ -24,12 +24,12 @@ class TodoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Todo create(@RequestBody Todo todo) {
-        return todoService.save(todo);
+        return todoService.create(todo);
     }
 
     @PutMapping("/{id}")
     public Todo update(@PathVariable String id, @RequestBody Todo todo) {
-        return todoService.save(id, todo);
+        return todoService.update(id, todo);
     }
 
     @DeleteMapping("/{id}")
