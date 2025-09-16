@@ -150,4 +150,13 @@ public class TodoControllerTests {
         mockMvc.perform(request)
                 .andExpect(status().isNoContent());
     }
+
+    @Test
+    void should_response_404_when_delete_todo_id_is_not_exits() throws Exception {
+        MockHttpServletRequestBuilder request = delete("/todos/999")
+                .contentType("application/json");
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
+    }
 }

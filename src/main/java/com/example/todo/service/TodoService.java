@@ -52,6 +52,9 @@ public class TodoService {
     }
 
     public void delete(String id) {
+        if (!todoRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found");
+        }
         todoRepository.deleteById(id);
     }
 }
