@@ -50,4 +50,8 @@ public class TodoService {
         }
         return false;
     }
+
+    public void delete(String id) {
+        todoRepository.deleteById(id);
+    }
 }
