@@ -21,30 +21,16 @@ public class TodoService {
     }
 
     public Todo create(Todo todo) {
-        if (isTextEmpty(todo)) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text is required");
-        }
         todo.setId(null);
         return todoRepository.save(todo);
     }
 
     public Todo update(String id, Todo todo) {
-        if (todoIsEmpty(todo)) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text or done is required");
-        }
         if (!todoRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found");
         }
         todo.setId(id);
         return todoRepository.save(todo);
-    }
-
-    private static boolean isTextEmpty(Todo todo) {
-        return todo.getText() == null || todo.getText().trim().isEmpty();
-    }
-
-    private boolean todoIsEmpty(Todo todo) {
-        return isTextEmpty(todo) && !todo.isDone();
     }
 
     public void delete(String id) {
