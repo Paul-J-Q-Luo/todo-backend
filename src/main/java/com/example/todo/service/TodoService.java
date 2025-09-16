@@ -31,6 +31,9 @@ public class TodoService {
     }
 
     public Todo save(String id, Todo todo) {
+        if (todoIsEmpty(todo)) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text or done is required");
+        }
         if ("".equals(todo.getText())) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text is required");
         }
@@ -39,5 +42,12 @@ public class TodoService {
         }
         todo.setId(id);
         return todoRepository.save(todo);
+    }
+
+    private boolean todoIsEmpty(Todo todo) {
+        if (todo.getText() == null && !todo.isDone()) {
+            return true;
+        }
+        return false;
     }
 }

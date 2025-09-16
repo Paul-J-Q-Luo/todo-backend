@@ -121,9 +121,23 @@ public class TodoControllerTests {
         Todo todo = todoRepository.save(new Todo(null, "Buy milk", false));
         MockHttpServletRequestBuilder request = put("/todos/999")
                 .contentType("application/json")
-                .content("{\"text\":\"Buy snacks\",\"done\":true}");
+                .content("""
+                        { "text": "Buy snacks", "done": true }
+                        """);
 
         mockMvc.perform(request)
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void should_response_422_when_update_todo_with_empty_body() throws Exception {
+        Todo todo = todoRepository.save(new Todo(null, "Buy milk", false));
+        MockHttpServletRequestBuilder request = put("/todos/" + todo.getId())
+                .contentType("application/json").content("""
+                        {}
+                        """);
+
+        mockMvc.perform(request)
+                .andExpect(status().isUnprocessableEntity());
     }
 }
