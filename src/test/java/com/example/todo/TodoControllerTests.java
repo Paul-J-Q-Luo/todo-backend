@@ -12,8 +12,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -70,6 +69,17 @@ public class TodoControllerTests {
     void should_response_422_when_create_todo_with_empty_text() throws Exception {
         MockHttpServletRequestBuilder request = post("/todos")
                 .contentType("application/json").content("{\"text\":\"\",\"done\":false}");
+
+        mockMvc.perform(request)
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void should_response_422_when_create_todo_without_text_field() throws Exception {
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType("application/json").content("""
+                        { "done": false }
+                        """);
 
         mockMvc.perform(request)
                 .andExpect(status().isUnprocessableEntity());
@@ -158,5 +168,19 @@ public class TodoControllerTests {
 
         mockMvc.perform(request)
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void should_allow_cross_origin_request() throws Exception {
+        MockHttpServletRequestBuilder request = options("/todos")
+                .header("Origin", "http://localhost:3000")
+                .header("Access-Control-Request-Method", "GET", "POST", "PUT", "DELETE")
+                .contentType("application/json");
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").doesNotExist())
+                .andExpect(header().string("Access-Control-Allow-Origin", "*"))
+                .andExpect(header().string("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS"));
     }
 }
