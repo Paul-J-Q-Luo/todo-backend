@@ -96,8 +96,23 @@ public class TodoControllerTests {
 
         mockMvc.perform(request)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(not(todo.getId())))
+                .andExpect(jsonPath("$.id").value(todo.getId()))
                 .andExpect(jsonPath("$.text").value("Buy milk and bread"))
+                .andExpect(jsonPath("$.done").value(true));
+    }
+
+    @Test
+    void should_ignore_id_in_body_when_update_todo() throws Exception {
+        Todo todoToUpdate = todoRepository.save(new Todo(null, "Original Text 1", false));
+        Todo anotherTodo = todoRepository.save(new Todo(null, "Original Text 2", false));
+        MockHttpServletRequestBuilder request = put("/todos/" + todoToUpdate.getId())
+                .contentType("application/json")
+                .content("{\"id\":\"" + anotherTodo.getId() + "\",\"text\":\"Buy snacks\",\"done\":true}");
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(todoToUpdate.getId()))
+                .andExpect(jsonPath("$.text").value("Buy snacks"))
                 .andExpect(jsonPath("$.done").value(true));
     }
 }

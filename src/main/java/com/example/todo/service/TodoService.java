@@ -29,4 +29,12 @@ public class TodoService {
         }
         return todoRepository.save(todo);
     }
+
+    public Todo save(String id, Todo todo) {
+        if ("".equals(todo.getText())) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text is required");
+        }
+        todo.setId(id);
+        return todoRepository.save(todo);
+    }
 }
