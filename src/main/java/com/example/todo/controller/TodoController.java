@@ -1,8 +1,10 @@
 package com.example.todo.controller;
 
 import com.example.todo.dto.TodoRequest;
+import com.example.todo.dto.TodoResponse;
 import com.example.todo.entity.Todo;
 import com.example.todo.mapper.RequestMapper;
+import com.example.todo.mapper.ResponseMapper;
 import com.example.todo.service.TodoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -26,13 +28,15 @@ class TodoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Todo create(@RequestBody @Validated TodoRequest todoRequest) {
-        return todoService.create(RequestMapper.requestToTodo(todoRequest));
+    public TodoResponse create(@RequestBody @Validated TodoRequest todoRequest) {
+        Todo todo = RequestMapper.requestToTodo(todoRequest);
+        return ResponseMapper.toResponse(todoService.create(todo));
     }
 
     @PutMapping("/{id}")
-    public Todo update(@PathVariable String id, @RequestBody @Validated TodoRequest todoRequest) {
-        return todoService.update(id, RequestMapper.requestToTodo(todoRequest));
+    public TodoResponse update(@PathVariable String id, @RequestBody @Validated TodoRequest todoRequest) {
+        Todo todo = RequestMapper.requestToTodo(todoRequest);
+        return ResponseMapper.toResponse(todoService.update(id, todo));
     }
 
     @DeleteMapping("/{id}")
