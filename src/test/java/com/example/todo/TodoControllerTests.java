@@ -115,4 +115,15 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy snacks"))
                 .andExpect(jsonPath("$.done").value(true));
     }
+
+    @Test
+    void should_response_404_when_update_todo_id_is_not_exits() throws Exception {
+        Todo todo = todoRepository.save(new Todo(null, "Buy milk", false));
+        MockHttpServletRequestBuilder request = put("/todos/999")
+                .contentType("application/json")
+                .content("{\"text\":\"Buy snacks\",\"done\":true}");
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
+    }
 }

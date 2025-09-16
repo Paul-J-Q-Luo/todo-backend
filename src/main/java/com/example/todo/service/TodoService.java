@@ -34,6 +34,9 @@ public class TodoService {
         if ("".equals(todo.getText())) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Text is required");
         }
+        if (!todoRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found");
+        }
         todo.setId(id);
         return todoRepository.save(todo);
     }
